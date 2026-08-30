@@ -1,23 +1,24 @@
-import numpy as np
-import pickle
-import pandas as pd
-import streamlit as st 
-from PIL import Image
+"""Streamlit front-end that predicts a property's livability score from 13 inputs."""
+
+import streamlit as st
+
+from livability.inference import load_model, predict_livability_score
+
+classifier = load_model()
 
 
-pickle_in = open("model_1.pkl","rb")
-classifier=pickle.load(pickle_in)
 def welcome():
     return "Welcome All"
 
-def predict_note_authentication(Property_Type,Property_Area,Number_of_Windows,Number_of_Doors,Furnishing,Frequency_of_Powercuts,Power_Backup,Water_Supply,Traffic_Density_Score,Crime_Rate,Dust_and_Noise,Air_Quality_Index,Neighborhood_Review):
-    
 
-   
-    prediction=classifier.predict([[Property_Type,Property_Area,Number_of_Windows,Number_of_Doors,Furnishing,Frequency_of_Powercuts,Power_Backup,Water_Supply,Traffic_Density_Score,Crime_Rate,Dust_and_Noise,Air_Quality_Index,Neighborhood_Review]])
+def predict_note_authentication(Property_Type, Property_Area, Number_of_Windows, Number_of_Doors, Furnishing, Frequency_of_Powercuts, Power_Backup, Water_Supply, Traffic_Density_Score, Crime_Rate, Dust_and_Noise, Air_Quality_Index, Neighborhood_Review):
+    prediction = predict_livability_score(classifier, [
+        Property_Type, Property_Area, Number_of_Windows, Number_of_Doors,
+        Furnishing, Frequency_of_Powercuts, Power_Backup, Water_Supply,
+        Traffic_Density_Score, Crime_Rate, Dust_and_Noise, Air_Quality_Index,
+        Neighborhood_Review])
     print(prediction)
     return prediction
-
 
 
 def main():
@@ -27,7 +28,7 @@ def main():
     <h2 style="color:white;text-align:center;">ML Model to predict the livebality score based on 13 parameters given below </h2>
     </div>
     """
-    st.markdown(html_temp,unsafe_allow_html=True)
+    st.markdown(html_temp, unsafe_allow_html=True)
     Property_Type = st.text_input("Property_Type\n\r 1-Apartment\n\r2-Bunglaow\n\r3-Container Home\n\r4-Duplex\n\r5-Single Family Home ")
     Property_Area = st.text_input("Property_Area")
     Number_of_Windows = st.text_input("Number_of_Windows")
@@ -41,13 +42,14 @@ def main():
     Dust_and_Noise = st.text_input("Dust_and_Noise\n\r0-High\n\r1-Medium\n\r2-Low")
     Air_Quality_Index = st.text_input("Air_Quality_Index")
     Neighborhood_Review = st.text_input("Neighborhood_Review")
-    result=""
+    result = ""
     if st.button("Predict"):
-        result=predict_note_authentication(Property_Type,Property_Area,Number_of_Windows,Number_of_Doors,Furnishing,Frequency_of_Powercuts,Power_Backup,Water_Supply,Traffic_Density_Score,Crime_Rate,Dust_and_Noise,Air_Quality_Index,Neighborhood_Review)
+        result = predict_note_authentication(Property_Type, Property_Area, Number_of_Windows, Number_of_Doors, Furnishing, Frequency_of_Powercuts, Power_Backup, Water_Supply, Traffic_Density_Score, Crime_Rate, Dust_and_Noise, Air_Quality_Index, Neighborhood_Review)
     st.success('The output is {}'.format(result))
     if st.button("About"):
         st.text("Lets LEarn")
         st.text("Built with Streamlit")
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     main()
